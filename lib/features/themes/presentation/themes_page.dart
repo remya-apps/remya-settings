@@ -73,7 +73,8 @@ class _ThemesPageState extends State<ThemesPage> {
         isVisible: (setting) => switch (setting.id) {
           final id
               when materialThemeSettingIds.contains(id) ||
-                  typographySettingIds.contains(id) =>
+                  typographySettingIds.contains(id) ||
+                  codeThemeSettingIds.contains(id) =>
             false,
           iconRemoveId => _packs.userThemes.isNotEmpty,
           _ => true,
