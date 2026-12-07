@@ -89,28 +89,31 @@ class _CursorPageState extends State<CursorPage> {
           if (!_packs.isLoaded || !_desktop.isLoaded)
             const RemyaLoadingBar()
           else ...[
-            if (_theme case final theme?)
-              InputHero(
-                caption:
-                    'Pointer, text, link and busy cursors at $_size pixels. '
-                    'Open applications may keep the previous cursor until '
-                    'they restart.',
-                child: SizedBox(
-                  height: _size + 24.0,
-                  child: Center(
-                    child: CursorImages(
-                      key: ValueKey('cursor-hero-$theme-$_size'),
-                      previews: _previews,
-                      theme: theme,
-                      size: _size.toDouble(),
-                      spacing: 24,
-                    ),
-                  ),
-                ),
-              ),
             for (final section in widget.page.sections)
               SettingsSectionCard(
                 section,
+                leading: [
+                  if (_theme case final theme?
+                      when section == widget.page.sections.first)
+                    InputHero(
+                      caption:
+                          'Pointer, text, link and busy cursors at $_size pixels. '
+                          'Open applications may keep the previous cursor until '
+                          'they restart.',
+                      child: SizedBox(
+                        height: _size + 24.0,
+                        child: Center(
+                          child: CursorImages(
+                            key: ValueKey('cursor-hero-$theme-$_size'),
+                            previews: _previews,
+                            theme: theme,
+                            size: _size.toDouble(),
+                            spacing: 24,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
                 onPageRow: (_) {},
                 pageRows: const {},
                 isVisible: (setting) => switch (setting.id) {

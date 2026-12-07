@@ -135,17 +135,12 @@ class _BackgroundPageState extends State<BackgroundPage> {
               );
             }),
           ),
-        _heading(widget.page.sections.first.title),
+        SettingsSectionTitle(widget.page.sections.first.title),
         SettingsSurface(padding: .zero, child: _main()),
         if (_desktop case final desktop?) ..._blur(desktop),
         _advanced(),
       ],
     ),
-  );
-
-  Widget _heading(String title) => Padding(
-    padding: const .only(top: 28, bottom: 12),
-    child: Text(title, style: Theme.of(context).textTheme.titleMedium),
   );
 
   InputRows _rows(FeatureOptionsController desktop) => InputRows(
@@ -163,7 +158,7 @@ class _BackgroundPageState extends State<BackgroundPage> {
     final section = widget.page.sections[1];
     final rows = _rows(desktop);
     return [
-      _heading(section.title),
+      SettingsSectionTitle(section.title),
       if (desktop.errorMessage case final error?)
         SettingsErrorCard(message: error, onRetry: desktop.reload),
       if (desktop.writeBlocked case final reason?)

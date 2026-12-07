@@ -215,40 +215,38 @@ class _DefaultAppsPageState extends State<DefaultAppsPage> {
               onRetry: controller.isBusy ? null : controller.reload,
             ),
           if (controller.isBusy || _searching) const LinearProgressIndicator(),
-          SettingsSurface(
-            padding: .zero,
-            child: Column(
-              children: [
-                for (final group in controller.groups)
-                  SettingRow(
-                    id: group['id'] as String,
-                    label: InkWell(
-                      onTap: () => _associations(
-                        group['title'] as String,
-                        (group['types'] as List).cast<String>(),
-                        group['id'] as String,
-                      ),
-                      child: _SelectedApplications(
-                        title: group['title'] as String,
-                        types: (group['types'] as List).cast<String>(),
-                        controller: controller,
-                      ),
+          SettingsGroup(
+            title: 'Categories',
+            children: [
+              for (final group in controller.groups)
+                SettingRow(
+                  id: group['id'] as String,
+                  label: InkWell(
+                    onTap: () => _associations(
+                      group['title'] as String,
+                      (group['types'] as List).cast<String>(),
+                      group['id'] as String,
                     ),
-                    control: SettingsButton(
-                      key: ValueKey("choose-${group['id']}"),
-                      onPressed: controller.canChange
-                          ? () => _associations(
-                              group['title'] as String,
-                              (group['types'] as List).cast<String>(),
-                              group['id'] as String,
-                            )
-                          : null,
-                      icon: const Icon(Icons.tune_rounded),
-                      label: 'Manage',
+                    child: _SelectedApplications(
+                      title: group['title'] as String,
+                      types: (group['types'] as List).cast<String>(),
+                      controller: controller,
                     ),
                   ),
-              ],
-            ),
+                  control: SettingsButton(
+                    key: ValueKey("choose-${group['id']}"),
+                    onPressed: controller.canChange
+                        ? () => _associations(
+                            group['title'] as String,
+                            (group['types'] as List).cast<String>(),
+                            group['id'] as String,
+                          )
+                        : null,
+                    icon: const Icon(Icons.tune_rounded),
+                    label: 'Manage',
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 24),
           if (_searchError case final error?) Text(error),
@@ -341,17 +339,18 @@ class _DefaultAppsPageState extends State<DefaultAppsPage> {
                   _typeRow(_types![index]['type'] as String),
             ),
           ],
-          const SizedBox(height: 24),
-          SettingsSurface(
-            padding: .zero,
-            child: SettingRow(
-              id: defaultAppsResetSettingId,
-              label: const Text('Reset all default apps'),
-              control: SettingsButton(
-                onPressed: controller.canChange ? _confirmReset : null,
-                label: 'Reset',
+          SettingsGroup(
+            title: 'Reset',
+            children: [
+              SettingRow(
+                id: defaultAppsResetSettingId,
+                label: const Text('Reset all default apps'),
+                control: SettingsButton(
+                  onPressed: controller.canChange ? _confirmReset : null,
+                  label: 'Reset',
+                ),
               ),
-            ),
+            ],
           ),
         ],
       );

@@ -174,6 +174,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(preview.starts, 0);
+      await tester.ensureVisible(find.text('Start preview'));
       await tester.tap(find.text('Start preview'));
       await tester.pump();
       expect(preview.starts, 1);

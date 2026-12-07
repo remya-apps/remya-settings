@@ -65,9 +65,9 @@ class _BluetoothPageState extends State<BluetoothPage> {
           else if (adapter == null)
             const SettingsSurface(child: Text('No Bluetooth adapter found.'))
           else ...[
-            SettingsSurface(
-              padding: .zero,
-              child: settingsRows([
+            SettingsGroup(
+              title: 'This computer',
+              children: [
                 if (controller.adapters.length > 1)
                   SettingRow(
                     id: 'bluetooth.adapter',
@@ -147,7 +147,7 @@ class _BluetoothPageState extends State<BluetoothPage> {
                       label: 'Make visible',
                     ),
                   ),
-              ]),
+              ],
             ),
             const SizedBox(height: 16),
             SettingsList(

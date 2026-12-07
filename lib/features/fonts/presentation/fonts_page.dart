@@ -160,15 +160,17 @@ class _FontsPageState extends State<FontsPage> {
             if (widget.onAppFonts case final open?)
               Padding(
                 padding: const .only(bottom: 12),
-                child: SettingsSurface(
-                  padding: .zero,
-                  child: SettingsLinkRow(
-                    key: const ValueKey('app-fonts'),
-                    icon: Icons.text_fields_rounded,
-                    title: "Remy'a app fonts",
-                    subtitle: 'Colors and themes',
-                    onTap: open,
-                  ),
+                child: SettingsGroup(
+                  title: "Remy'a apps",
+                  children: [
+                    SettingsLinkRow(
+                      key: const ValueKey('app-fonts'),
+                      icon: Icons.text_fields_rounded,
+                      title: "Remy'a app fonts",
+                      subtitle: 'Colors and themes',
+                      onTap: open,
+                    ),
+                  ],
                 ),
               ),
             SettingsList(

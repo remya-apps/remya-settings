@@ -73,37 +73,45 @@ class _SystemInformationPageState extends State<SystemInformationPage> {
                 'Unable to read system information: ${snapshot.data!.error}',
               ),
             ),
-          _DeviceCard(
-            onRename: loading || hostname?.canRename != true
-                ? null
-                : () async {
-                    final renamed = await showDialog<bool>(
-                      context: context,
-                      barrierDismissible: false,
-                      builder: (_) => _RenameDialog(controller: hostname!),
-                    );
-                    if (renamed == true && mounted) {
-                      setState(() {
-                        _snapshot = _read();
-                      });
-                    }
-                  },
-            field: hostname?.hostname == null
-                ? (values?['about.4433eb13'] as Map?)
-                : {'value': hostname!.hostname, 'error': null},
-            loading: loading,
+          SettingsSection(
+            title: 'Device',
+            children: [
+              _DeviceCard(
+                onRename: loading || hostname?.canRename != true
+                    ? null
+                    : () async {
+                        final renamed = await showDialog<bool>(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (_) => _RenameDialog(controller: hostname!),
+                        );
+                        if (renamed == true && mounted) {
+                          setState(() {
+                            _snapshot = _read();
+                          });
+                        }
+                      },
+                field: hostname?.hostname == null
+                    ? (values?['about.4433eb13'] as Map?)
+                    : {'value': hostname!.hostname, 'error': null},
+                loading: loading,
+              ),
+            ],
           ),
           for (final section in widget.page.sections.where(
             (s) => s.title != 'Device',
-          )) ...[
-            const SizedBox(height: 24),
-            _InformationGroup(
+          ))
+            SettingsGroup(
               title: section.title,
-              settings: section.controls,
-              values: values,
-              loading: loading,
+              children: [
+                for (final setting in section.controls)
+                  _InformationRow(
+                    setting: setting,
+                    field: values?[setting.id] as Map?,
+                    loading: loading,
+                  ),
+              ],
             ),
-          ],
         ],
       );
     },
@@ -178,46 +186,6 @@ class _DeviceCard extends StatelessWidget {
         ],
       ),
     ),
-  );
-}
-
-class _InformationGroup extends StatelessWidget {
-  const _InformationGroup({
-    required this.title,
-    required this.settings,
-    required this.values,
-    required this.loading,
-  });
-  final String title;
-  final List<SettingSpec> settings;
-  final Map? values;
-  final bool loading;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: .stretch,
-    children: [
-      Padding(
-        padding: const .only(left: 4, bottom: 12),
-        child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-      ),
-      SettingsSurface(
-        padding: .zero,
-        child: Column(
-          children: [
-            for (var index = 0; index < settings.length; index++) ...[
-              if (index > 0)
-                const Divider(height: 1, indent: 20, endIndent: 20),
-              _InformationRow(
-                setting: settings[index],
-                field: values?[settings[index].id] as Map?,
-                loading: loading,
-              ),
-            ],
-          ],
-        ),
-      ),
-    ],
   );
 }
 

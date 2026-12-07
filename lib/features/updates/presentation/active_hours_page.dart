@@ -75,7 +75,9 @@ class _ActiveHoursPageState extends State<ActiveHoursPage> {
             'Automatic updates start when your active hours end. They run during active hours only to catch up after a missed inactive period, for example when the computer was off.',
             style: Theme.of(context).textTheme.bodyLarge,
           ),
-          const SettingsSectionTitle('Active hours'),
+          const SizedBox(height: 20),
+          if (controller.errorMessage case final error?)
+            SettingsErrorCard(message: error, onRetry: controller.reload),
           SettingsSurface(
             padding: .zero,
             child: settingsRows([
@@ -88,10 +90,6 @@ class _ActiveHoursPageState extends State<ActiveHoursPage> {
               row(activeHoursEndSettingId, 'End time', 'active_end', '23:00'),
             ]),
           ),
-          if (controller.errorMessage case final error?) ...[
-            const SizedBox(height: 12),
-            SettingsErrorCard(message: error, onRetry: controller.reload),
-          ],
         ],
       );
     },

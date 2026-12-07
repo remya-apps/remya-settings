@@ -42,11 +42,15 @@ class _StoragePageState extends State<StoragePage> {
               message: error,
               onRetry: c.busy ? null : c.reload,
             ),
-          _UsageCard(controller: c, onPage: widget.onPage),
-          const SizedBox(height: 12),
-          _CleanupLink(
-            bytes: s['reclaimable_bytes'] as num?,
-            onTap: () => widget.onPage('cleanup'),
+          SettingsSection(
+            title: 'Usage',
+            children: [
+              _UsageCard(controller: c, onPage: widget.onPage),
+              _CleanupLink(
+                bytes: s['reclaimable_bytes'] as num?,
+                onTap: () => widget.onPage('cleanup'),
+              ),
+            ],
           ),
           const SettingsSectionTitle('Disks and volumes'),
           if (s['disks_error'] case final String error)

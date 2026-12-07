@@ -274,16 +274,13 @@ class _PowerPageState extends State<PowerPage> {
       sleep: timeouts['sleep'] as int? ?? 0,
     );
     final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const .only(bottom: 8),
-      child: SettingsSurface(
-        child: Column(
-          spacing: 8,
-          children: [
-            timeline,
-            Text(timeline.caption, textAlign: .center, style: text.bodyMedium),
-          ],
-        ),
+    return SettingsSurface(
+      child: Column(
+        spacing: 8,
+        children: [
+          timeline,
+          Text(timeline.caption, textAlign: .center, style: text.bodyMedium),
+        ],
       ),
     );
   }
@@ -328,11 +325,15 @@ class _PowerPageState extends State<PowerPage> {
               title: 'Blur, background and display wake differ from saved Settings',
             ),
         ],
-        if (widget.page.id == 'power' && _system['timeouts'] is Map)
-          _timeline(timeouts),
         for (final section in widget.page.sections)
           SettingsSectionCard(
             section,
+            leading: [
+              if (widget.page.id == 'power' &&
+                  _system['timeouts'] is Map &&
+                  section == widget.page.sections.first)
+                _timeline(timeouts),
+            ],
             onPageRow: (_) {},
             pageRows: const {},
             controlBuilder: _control,

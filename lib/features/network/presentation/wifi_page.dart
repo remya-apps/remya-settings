@@ -226,12 +226,12 @@ class _WifiPageState extends State<WifiPage> {
       crossAxisAlignment: .stretch,
       children: [
         NetworkFailureBanner(controller: _controller),
-        SettingsSurface(
-          padding: .zero,
-          child: settingsRows([
+        SettingsGroup(
+          title: 'This computer',
+          children: [
             _radio(),
             if (_controller.wifiAdapters.length > 1) _adapter(),
-          ]),
+          ],
         ),
         if (_controller.wifiEnabled) ...[
           if (current != null) ...[

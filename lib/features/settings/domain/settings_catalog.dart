@@ -495,7 +495,7 @@ class SettingsPageSpec {
         sections: _objects(
           json,
           'sections',
-        ).map(SettingsSection.fromJson).toList(),
+        ).map(SettingsSectionSpec.fromJson).toList(),
       );
 
   final String id;
@@ -507,20 +507,20 @@ class SettingsPageSpec {
   final String reason;
   final List<String> windowsUris;
   final List<String> children;
-  final List<SettingsSection> sections;
+  final List<SettingsSectionSpec> sections;
   Iterable<SettingSpec> get controls => sections.expand((s) => s.controls);
 }
 
-class SettingsSection {
-  const SettingsSection({
+class SettingsSectionSpec {
+  const SettingsSectionSpec({
     required this.title,
     required this.controls,
     this.collapsed = false,
     this.description,
   });
 
-  factory SettingsSection.fromJson(Map<String, dynamic> json) =>
-      SettingsSection(
+  factory SettingsSectionSpec.fromJson(Map<String, dynamic> json) =>
+      SettingsSectionSpec(
         title: _string(json, 'title'),
         collapsed: json['collapsed'] as bool? ?? false,
         description: json['description'] as String?,

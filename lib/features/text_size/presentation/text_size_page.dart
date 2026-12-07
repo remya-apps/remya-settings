@@ -88,10 +88,14 @@ class _TextSizePageState extends State<TextSizePage> {
           if ((!_controller.isLoaded && _controller.errorMessage == null) ||
               (!_desktop.isLoaded && _desktop.errorMessage == null))
             const RemyaLoadingBar(),
-          if (scale != null) _Sample(scale: scale),
           for (final section in widget.page.sections)
             SettingsSectionCard(
               section,
+              leading: [
+                if (scale != null &&
+                    section.controls.any((c) => c.id == textScaleId))
+                  _Sample(scale: scale),
+              ],
               onPageRow: (_) {},
               pageRows: const {},
               isVisible: (setting) => switch (setting.id) {

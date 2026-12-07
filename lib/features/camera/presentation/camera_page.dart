@@ -121,37 +121,47 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  Widget _viewer() => SettingsSurface(
-    child: Column(
-      children: [
-        AspectRatio(
-          aspectRatio: 4 / 3,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              borderRadius: .circular(16),
+  Widget _viewer() => SettingsSection(
+    title: 'Preview',
+    children: [
+      SettingsSurface(
+        child: Column(
+          children: [
+            AspectRatio(
+              aspectRatio: 4 / 3,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: .circular(16),
+                ),
+                child: _image == null
+                    ? Center(
+                        child: _playing
+                            ? const CircularProgressIndicator()
+                            : const Icon(Icons.videocam_off_outlined, size: 64),
+                      )
+                    : RawImage(image: _image, fit: .contain),
+              ),
             ),
-            child: _image == null
-                ? Center(
-                    child: _playing
-                        ? const CircularProgressIndicator()
-                        : const Icon(Icons.videocam_off_outlined, size: 64),
-                  )
-                : RawImage(image: _image, fit: .contain),
-          ),
+            const SizedBox(height: 12),
+            SettingsButton(
+              onPressed: _playing
+                  ? _stop
+                  : (controller.available && selected != null ? _start : null),
+              icon: Icon(
+                _playing ? Icons.stop_rounded : Icons.videocam_outlined,
+              ),
+              label: _playing ? 'Stop preview' : 'Start preview',
+            ),
+            if (_previewError != null)
+              Padding(
+                padding: const .only(top: 12),
+                child: Text(_previewError!),
+              ),
+          ],
         ),
-        const SizedBox(height: 12),
-        SettingsButton(
-          onPressed: _playing
-              ? _stop
-              : (controller.available && selected != null ? _start : null),
-          icon: Icon(_playing ? Icons.stop_rounded : Icons.videocam_outlined),
-          label: _playing ? 'Stop preview' : 'Start preview',
-        ),
-        if (_previewError != null)
-          Padding(padding: const .only(top: 12), child: Text(_previewError!)),
-      ],
-    ),
+      ),
+    ],
   );
   Widget _slider({
     required String key,
@@ -210,36 +220,43 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         controller.available &&
         !controller.busy &&
         !controller.conflicted(camera['name'] as String);
-    return SettingsSurface(
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          for (final entry in const {
-            'brightness': ('Brightness', Icons.brightness_6_outlined),
-            'contrast': ('Contrast', Icons.contrast_rounded),
-            'saturation': ('Saturation', Icons.palette_outlined),
-            'sharpness': ('Sharpness', Icons.details_outlined),
-          }.entries)
-            if (controls[entry.key] case final Map control)
-              _slider(
-                key: '${camera['serial']}-${entry.key}',
-                label: entry.value.$1,
-                icon: entry.value.$2,
-                control: control,
-                enabled: enabled && control['writable'] == true,
-                change: (value) =>
-                    controller.set(camera, entry.key, value: value),
-              ),
-          if (controls.isEmpty)
-            const Text('This camera has no supported image adjustments.'),
-          if (controls.values.any((c) => (c as Map)['writable'] == true))
-            SettingsButton(
-              onPressed: enabled ? () => controller.set(camera, 'reset') : null,
-              icon: const Icon(Icons.restore_rounded),
-              label: 'Reset camera settings',
-            ),
-        ],
-      ),
+    return SettingsSection(
+      title: 'Image adjustments',
+      children: [
+        SettingsSurface(
+          child: Column(
+            crossAxisAlignment: .stretch,
+            children: [
+              for (final entry in const {
+                'brightness': ('Brightness', Icons.brightness_6_outlined),
+                'contrast': ('Contrast', Icons.contrast_rounded),
+                'saturation': ('Saturation', Icons.palette_outlined),
+                'sharpness': ('Sharpness', Icons.details_outlined),
+              }.entries)
+                if (controls[entry.key] case final Map control)
+                  _slider(
+                    key: '${camera['serial']}-${entry.key}',
+                    label: entry.value.$1,
+                    icon: entry.value.$2,
+                    control: control,
+                    enabled: enabled && control['writable'] == true,
+                    change: (value) =>
+                        controller.set(camera, entry.key, value: value),
+                  ),
+              if (controls.isEmpty)
+                const Text('This camera has no supported image adjustments.'),
+              if (controls.values.any((c) => (c as Map)['writable'] == true))
+                SettingsButton(
+                  onPressed: enabled
+                      ? () => controller.set(camera, 'reset')
+                      : null,
+                  icon: const Icon(Icons.restore_rounded),
+                  label: 'Reset camera settings',
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -312,47 +329,51 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
             ),
           ),
         if (camera != null) ...[
-          SettingsSurface(
-            child: Row(
-              children: [
-                const Icon(Icons.camera_alt_outlined),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: .start,
-                    spacing: 6,
-                    children: [
-                      Text(
-                        'Camera',
-                        style: Theme.of(context).textTheme.bodySmall,
+          SettingsSection(
+            title: 'Device',
+            children: [
+              SettingsSurface(
+                child: Row(
+                  children: [
+                    const Icon(Icons.camera_alt_outlined),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        spacing: 6,
+                        children: [
+                          Text(
+                            'Camera',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          SettingsDropdown<String>(
+                            key: ValueKey(_selected),
+                            label: 'Camera',
+                            fillWidth: true,
+                            selected: _selected,
+                            choices: {
+                              for (final d in controller.devices)
+                                d['name'] as String:
+                                    '${d['description']} (${d['name']})',
+                            },
+                            onSelected: (name) async {
+                              await _stop();
+                              if (!mounted) return;
+                              setState(() {
+                                _selected = name;
+                                _serial = selected?['serial'] as int?;
+                                _previewError = null;
+                              });
+                            },
+                          ),
+                        ],
                       ),
-                      SettingsDropdown<String>(
-                        key: ValueKey(_selected),
-                        label: 'Camera',
-                        fillWidth: true,
-                        selected: _selected,
-                        choices: {
-                          for (final d in controller.devices)
-                            d['name'] as String:
-                                '${d['description']} (${d['name']})',
-                        },
-                        onSelected: (name) async {
-                          await _stop();
-                          if (!mounted) return;
-                          setState(() {
-                            _selected = name;
-                            _serial = selected?['serial'] as int?;
-                            _previewError = null;
-                          });
-                        },
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
           LayoutBuilder(
             builder: (context, constraints) => constraints.maxWidth >= 600
                 ? Row(
@@ -365,11 +386,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                   )
                 : Column(
                     crossAxisAlignment: .stretch,
-                    children: [
-                      _viewer(),
-                      const SizedBox(height: 16),
-                      _controls(camera),
-                    ],
+                    children: [_viewer(), _controls(camera)],
                   ),
           ),
         ],

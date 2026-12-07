@@ -219,8 +219,12 @@ class SettingsSectionCard extends StatelessWidget {
     required this.pageRows,
     this.controlBuilder,
     this.isVisible,
+    this.leading = const [],
   });
-  final SettingsSection section;
+  final SettingsSectionSpec section;
+
+  /// Shown under the title above the rows, such as a preview of them.
+  final List<Widget> leading;
   final ValueChanged<String> onPageRow;
   final Set<String> pageRows;
   final Widget Function(SettingSpec)? controlBuilder;
@@ -281,10 +285,10 @@ class SettingsSectionCard extends StatelessWidget {
         child: KeyedSubtree(key: bodyKey, child: controls),
       );
     }
-    return Column(
-      crossAxisAlignment: .stretch,
+    return SettingsSection(
+      title: section.title,
       children: [
-        SettingsSectionTitle(section.title),
+        ...leading,
         SettingsSurface(padding: .zero, child: controls),
       ],
     );

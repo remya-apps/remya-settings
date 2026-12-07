@@ -93,11 +93,6 @@ class _BatteryUsagePageState extends State<BatteryUsagePage> {
     _load();
   }
 
-  Widget _heading(String text) => Padding(
-    padding: const .only(top: 28, bottom: 12),
-    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-  );
-
   @override
   Widget build(BuildContext context) {
     final h = _history;
@@ -121,91 +116,102 @@ class _BatteryUsagePageState extends State<BatteryUsagePage> {
         const SizedBox(height: 20),
         if (_error case final error?)
           SettingsErrorCard(message: error, onRetry: _busy ? null : _load),
-        SettingsSurface(
-          padding: .zero,
-          child: Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              SettingRow(
-                id: 'battery-usage.2be90408',
-                label: const Text('Time frame'),
-                control: SettingsSegmentedButton<int>.choices(
-                  choices: const {1: '24 hours', 7: '7 days'},
-                  selected: _days,
-                  onSelected: _busy ? null : _select,
-                ),
-              ),
-              const Divider(height: 1, indent: 20, endIndent: 20),
-              if (h != null && h.points.isNotEmpty) _Summary(h),
-              Padding(
-                padding: const .fromLTRB(20, 8, 20, 16),
-                child:
-                    empty ??
-                    Column(
-                      crossAxisAlignment: .start,
-                      spacing: 12,
-                      children: [
-                        Semantics(
-                          label:
-                              'Battery level history. ${h!.points.length} observations. Latest ${h.points.last.percent.round()} percent.',
-                          child: SizedBox(height: 200, child: _BatteryChart(h)),
-                        ),
-                        if (h.pluggedRanges.isNotEmpty)
-                          _Legend(
-                            color: theme.colorScheme.tertiaryContainer,
-                            label: 'Plugged in',
-                          ),
-                      ],
+        SettingsSection(
+          title: 'Battery level',
+          children: [
+            SettingsSurface(
+              padding: .zero,
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  SettingRow(
+                    id: 'battery-usage.2be90408',
+                    label: const Text('Time frame'),
+                    control: SettingsSegmentedButton<int>.choices(
+                      choices: const {1: '24 hours', 7: '7 days'},
+                      selected: _days,
+                      onSelected: _busy ? null : _select,
                     ),
+                  ),
+                  const Divider(height: 1, indent: 20, endIndent: 20),
+                  if (h != null && h.points.isNotEmpty) _Summary(h),
+                  Padding(
+                    padding: const .fromLTRB(20, 8, 20, 16),
+                    child:
+                        empty ??
+                        Column(
+                          crossAxisAlignment: .start,
+                          spacing: 12,
+                          children: [
+                            Semantics(
+                              label:
+                                  'Battery level history. ${h!.points.length} observations. Latest ${h.points.last.percent.round()} percent.',
+                              child: SizedBox(
+                                height: 200,
+                                child: _BatteryChart(h),
+                              ),
+                            ),
+                            if (h.pluggedRanges.isNotEmpty)
+                              _Legend(
+                                color: theme.colorScheme.tertiaryContainer,
+                                label: 'Plugged in',
+                              ),
+                          ],
+                        ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        _heading('Screen and sleep'),
-        SettingsSurface(
-          padding: .zero,
-          child: Column(
-            crossAxisAlignment: .stretch,
-            children: [
-              if (h != null)
-                Padding(
-                  padding: const .fromLTRB(20, 20, 20, 4),
-                  child: _ShareBar(
-                    parts: [
-                      for (var i = 0; i < _states.length; i++)
-                        (h.durations[_states[i].key]!, colors[i]),
-                      (h.unknown, theme.colorScheme.outlineVariant),
-                    ],
-                  ),
-                ),
-              for (var i = 0; i < _states.length; i++)
-                SettingRow(
-                  id: _states[i].id,
-                  label: _Legend(color: colors[i], label: _states[i].label),
-                  control: Text(
-                    h == null
-                        ? '—'
-                        : BatteryHistory.duration(h.durations[_states[i].key]!),
-                  ),
-                ),
-              if (h != null && h.unknown > 0)
-                SettingRow(
-                  id: 'battery-usage-unrecorded',
-                  label: _Legend(
-                    color: theme.colorScheme.outlineVariant,
-                    label: 'Not recorded',
-                  ),
-                  control: Text(BatteryHistory.duration(h.unknown)),
-                ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const .only(top: 12),
-          child: Text(
-            'Time without observations from Remya Core is shown as “Not recorded”.',
-            style: theme.textTheme.bodySmall,
-          ),
+        SettingsSection(
+          title: 'Screen and sleep',
+          children: [
+            SettingsSurface(
+              padding: .zero,
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  if (h != null)
+                    Padding(
+                      padding: const .fromLTRB(20, 20, 20, 4),
+                      child: _ShareBar(
+                        parts: [
+                          for (var i = 0; i < _states.length; i++)
+                            (h.durations[_states[i].key]!, colors[i]),
+                          (h.unknown, theme.colorScheme.outlineVariant),
+                        ],
+                      ),
+                    ),
+                  for (var i = 0; i < _states.length; i++)
+                    SettingRow(
+                      id: _states[i].id,
+                      label: _Legend(color: colors[i], label: _states[i].label),
+                      control: Text(
+                        h == null
+                            ? '—'
+                            : BatteryHistory.duration(
+                                h.durations[_states[i].key]!,
+                              ),
+                      ),
+                    ),
+                  if (h != null && h.unknown > 0)
+                    SettingRow(
+                      id: 'battery-usage-unrecorded',
+                      label: _Legend(
+                        color: theme.colorScheme.outlineVariant,
+                        label: 'Not recorded',
+                      ),
+                      control: Text(BatteryHistory.duration(h.unknown)),
+                    ),
+                ],
+              ),
+            ),
+            Text(
+              'Time without observations from Remya Core is shown as “Not recorded”.',
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
         ),
       ],
     );

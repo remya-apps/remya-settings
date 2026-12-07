@@ -84,83 +84,75 @@ class _NightLightPageState extends State<NightLightPage> {
             const _Notice(
               'A display is using HDR. Night light colors may look too strong there.',
             ),
-          SettingsSurface(
-            padding: .zero,
-            child: Column(
-              children: [
-                _Row(
-                  setting: _setting(nightLightEnabledId),
-                  subtitle: _controller.hasSchedule
-                      ? 'Applies until the next scheduled change.'
-                      : null,
-                  control: _toggle(
-                    nightLightEnabledId,
-                    _controller.isEnabled,
-                    enabled: enabled,
+          SettingsGroup(
+            title: 'Screen color',
+            children: [
+              _Row(
+                setting: _setting(nightLightEnabledId),
+                subtitle: _controller.hasSchedule
+                    ? 'Applies until the next scheduled change.'
+                    : null,
+                control: _toggle(
+                  nightLightEnabledId,
+                  _controller.isEnabled,
+                  enabled: enabled,
+                ),
+              ),
+              _Row(
+                setting: _setting(nightLightTemperatureId),
+                subtitle: '${shown.round()} K',
+                control: SizedBox(
+                  width: 220,
+                  // Each change restarts hyprsunset, so only the release applies.
+                  child: SettingsSlider(
+                    key: const ValueKey('night-light-temperature'),
+                    value: kelvin,
+                    min: 1000,
+                    max: 6500,
+                    divisions: 55,
+                    label: (value) => '${value.round()} K',
+                    onPreview: (value) => setState(() => _preview = value),
+                    onChanged: enabled
+                        ? (next) => _controller.set(
+                            nightLightTemperatureId,
+                            '${next.round()}',
+                          )
+                        : null,
                   ),
                 ),
-                const Divider(height: 1, indent: 20, endIndent: 20),
-                _Row(
-                  setting: _setting(nightLightTemperatureId),
-                  subtitle: '${shown.round()} K',
-                  control: SizedBox(
-                    width: 220,
-                    // Each change restarts hyprsunset, so only the release applies.
-                    child: SettingsSlider(
-                      key: const ValueKey('night-light-temperature'),
-                      value: kelvin,
-                      min: 1000,
-                      max: 6500,
-                      divisions: 55,
-                      label: (value) => '${value.round()} K',
-                      onPreview: (value) => setState(() => _preview = value),
-                      onChanged: enabled
-                          ? (next) => _controller.set(
-                              nightLightTemperatureId,
-                              '${next.round()}',
-                            )
-                          : null,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          SettingsSurface(
-            padding: .zero,
-            child: Column(
-              children: [
+          SettingsGroup(
+            title: 'Schedule',
+            children: [
+              _Row(
+                setting: _setting(nightLightScheduleId),
+                control: _toggle(
+                  nightLightScheduleId,
+                  _controller.hasSchedule,
+                  enabled: enabled,
+                ),
+              ),
+              if (_controller.hasSchedule) ...[
                 _Row(
-                  setting: _setting(nightLightScheduleId),
-                  control: _toggle(
-                    nightLightScheduleId,
-                    _controller.hasSchedule,
+                  setting: _setting(nightLightStartId),
+                  control: _time(
+                    nightLightStartId,
+                    _controller.start,
                     enabled: enabled,
                   ),
                 ),
-                if (_controller.hasSchedule) ...[
-                  const Divider(height: 1, indent: 20, endIndent: 20),
-                  _Row(
-                    setting: _setting(nightLightStartId),
-                    control: _time(
-                      nightLightStartId,
-                      _controller.start,
-                      enabled: enabled,
-                    ),
+                _Row(
+                  setting: _setting(nightLightEndId),
+                  control: _time(
+                    nightLightEndId,
+                    _controller.end,
+                    enabled: enabled,
                   ),
-                  const Divider(height: 1, indent: 20, endIndent: 20),
-                  _Row(
-                    setting: _setting(nightLightEndId),
-                    control: _time(
-                      nightLightEndId,
-                      _controller.end,
-                      enabled: enabled,
-                    ),
-                  ),
-                ],
+                ),
               ],
-            ),
+            ],
           ),
           const SizedBox(height: 24),
         ],

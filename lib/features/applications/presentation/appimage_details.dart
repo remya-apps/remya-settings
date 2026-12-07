@@ -272,9 +272,9 @@ class _AppImageDetailsState extends State<_AppImageDetails> {
               children: [
                 if (_controller.errorMessage case final error?)
                   SettingsErrorCard(message: error, actionLabel: null),
-                SettingsSurface(
-                  padding: .zero,
-                  child: settingsRows(_updateRows(app, busy)),
+                SettingsGroup(
+                  title: 'Updates',
+                  children: _updateRows(app, busy),
                 ),
                 SettingsGroup(
                   title: 'Application',

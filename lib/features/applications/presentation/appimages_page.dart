@@ -62,9 +62,9 @@ class _AppImagesPageState extends State<AppImagesPage> {
         children: [
           if (controller.errorMessage case final error?)
             SettingsErrorCard(message: error, actionLabel: null),
-          SettingsSurface(
-            padding: .zero,
-            child: settingsRows([
+          SettingsGroup(
+            title: 'Updates',
+            children: [
               if (controller.apps.isNotEmpty)
                 Padding(
                   padding: const .all(20),
@@ -85,7 +85,7 @@ class _AppImagesPageState extends State<AppImagesPage> {
                   ),
                 ),
               ..._automaticRows(controller),
-            ]),
+            ],
           ),
           if (updates.isNotEmpty)
             SettingsGroup(title: 'Available updates', children: rows(updates)),
