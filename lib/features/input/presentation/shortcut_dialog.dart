@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remya_client/settings_contract.dart';
+import 'package:remya_ui/remya_ui.dart';
 import 'package:remya_ui/settings_ui.dart';
 
 import '../../settings/application/feature_options_controller.dart';
@@ -294,6 +295,7 @@ class _ShortcutDialogState extends State<_ShortcutDialog> {
                 TextField(
                   key: const ValueKey('shortcut-command'),
                   controller: _command,
+                  style: RemyaFonts.of(context).monospace,
                   decoration: const InputDecoration(
                     labelText: 'Command',
                     hintText: 'For example: foot',
