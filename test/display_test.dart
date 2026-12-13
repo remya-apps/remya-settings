@@ -328,13 +328,18 @@ void main() {
       await tester.tap(find.text('Review 2 notices'));
       await tester.pumpAndSettle();
       expect(find.text('Device name needs attention'), findsOneWidget);
-      expect(find.text('Apply Settings configuration'), findsOneWidget);
+      final system = find.text('Use system settings');
+      final saved = find.text('Apply saved settings');
+      expect(
+        tester.getBottomLeft(system).dy,
+        lessThan(tester.getTopLeft(saved).dy),
+      );
       await tester.ensureVisible(find.text('Retry'));
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
       expect(find.text('Authorization failed'), findsNothing);
-      await tester.ensureVisible(find.text('Use system configuration'));
-      await tester.tap(find.text('Use system configuration'));
+      await tester.ensureVisible(system);
+      await tester.tap(system);
       await tester.pumpAndSettle();
       expect(find.text('No settings need attention.'), findsOneWidget);
     },

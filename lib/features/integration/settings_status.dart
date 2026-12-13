@@ -123,7 +123,7 @@ class SettingsStatus extends StatelessWidget {
         _ConflictWarning(
           navigatorKey: navigatorKey,
           area: 'Default apps',
-          title: 'Open Apps > Default apps to inspect each association.',
+          title: 'System defaults differ from your saved choices. Review each association in Apps > Default apps.',
           busy: controller.isBusy,
           useSystem: controller.useSystemConfiguration,
           useSettings: controller.applySavedConfiguration,
@@ -191,7 +191,7 @@ class SettingsStatus extends StatelessWidget {
           useSettings: controller.applySavedConfiguration,
         ),
       if (controller.writeBlocked case final reason?)
-        _StatusCard(
+        _Notice(
           error: true,
           icon: Icons.lock_outline_rounded,
           title: 'hyprpaper configuration is read-only',
@@ -224,7 +224,7 @@ class SettingsStatus extends StatelessWidget {
           useSettings: controller.applySavedConfiguration,
         ),
       if (controller.writeBlocked case final reason?)
-        _StatusCard(
+        _Notice(
           error: true,
           icon: Icons.lock_outline_rounded,
           title: 'Display configuration is read-only',
@@ -253,7 +253,7 @@ class SettingsStatus extends StatelessWidget {
     builder: (context) => AlertDialog(
       title: const Text('Settings notices'),
       content: SizedBox(
-        width: 560,
+        width: 440,
         child: SingleChildScrollView(
           child: ListenableBuilder(
             listenable: _changes,
@@ -261,7 +261,16 @@ class SettingsStatus extends StatelessWidget {
               final notices = _notices;
               return notices.isEmpty
                   ? const Text('No settings need attention.')
-                  : Column(mainAxisSize: .min, children: notices);
+                  : Column(
+                      mainAxisSize: .min,
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        for (final (index, notice) in notices.indexed) ...[
+                          if (index > 0) const Divider(height: 32),
+                          notice,
+                        ],
+                      ],
+                    );
             },
           ),
         ),
@@ -346,20 +355,15 @@ class _ConflictWarning extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isError = useSettings == null;
-    return _StatusCard(
+    return _Notice(
       error: isError,
       icon: isError ? Icons.error_outline_rounded : Icons.warning_amber_rounded,
-      title: isError
-          ? '$area needs attention'
-          : '$area differs from saved Settings',
+      title: isError ? '$area needs attention' : '$area conflict',
       message: title,
       maxLines: isError ? 2 : null,
       actions: [
         if (isError)
           TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.onErrorContainer,
-            ),
             onPressed: () => showDialog<void>(
               context: navigatorKey?.currentState?.overlay?.context ?? context,
               builder: (context) => AlertDialog(
@@ -376,15 +380,12 @@ class _ConflictWarning extends StatelessWidget {
             child: const Text('Details'),
           ),
         if (useSettings != null)
-          TextButton(
+          FilledButton.tonal(
             onPressed: busy ? null : () => _resolve(useSystem),
-            child: const Text('Use system configuration'),
+            child: const Text('Use system settings'),
           ),
         if (isError)
           TextButton.icon(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.onErrorContainer,
-            ),
             onPressed: busy ? null : () => _resolve(useSystem),
             icon: const Icon(Icons.refresh_rounded),
             label: Text(retryLabel),
@@ -392,15 +393,15 @@ class _ConflictWarning extends StatelessWidget {
         else
           FilledButton.tonal(
             onPressed: busy ? null : () => _resolve(useSettings!),
-            child: const Text('Apply Settings configuration'),
+            child: const Text('Apply saved settings'),
           ),
       ],
     );
   }
 }
 
-class _StatusCard extends StatelessWidget {
-  const _StatusCard({
+class _Notice extends StatelessWidget {
+  const _Notice({
     required this.icon,
     required this.title,
     required this.message,
@@ -419,30 +420,64 @@ class _StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final foreground = error
-        ? colors.onErrorContainer
-        : colors.onPrimaryContainer;
-    final label = Column(
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: .stretch,
       mainAxisSize: .min,
-      crossAxisAlignment: .start,
       children: [
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.labelLarge
-                ?.copyWith(color: foreground),
-          ),
+        Row(
+          spacing: 10,
+          children: [
+            Icon(icon, size: 22, color: error ? colors.error : colors.primary),
+            Expanded(
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  title,
+                  style: text.titleMedium?.copyWith(color: colors.onSurface),
+                ),
+              ),
+            ),
+          ],
         ),
         if (message.isNotEmpty)
-          Text(
-            message,
-            maxLines: maxLines,
-            overflow: maxLines == null ? null : .ellipsis,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: foreground),
+          Padding(
+            padding: const .only(top: 6),
+            child: Text(
+              message,
+              maxLines: maxLines,
+              overflow: maxLines == null ? null : .ellipsis,
+              style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+            ),
           ),
+        const SizedBox(height: 16),
+        Wrap(
+          alignment: .end,
+          crossAxisAlignment: .center,
+          spacing: 8,
+          runSpacing: 8,
+          children: actions,
+        ),
       ],
+    );
+  }
+}
+
+class _RestartBanner extends StatelessWidget {
+  const _RestartBanner({required this.actions});
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final foreground = colors.onPrimaryContainer;
+    final label = Semantics(
+      liveRegion: true,
+      child: Text(
+        'Restart to apply settings',
+        style: Theme.of(context).textTheme.labelLarge
+            ?.copyWith(color: foreground),
+      ),
     );
     final buttons = Wrap(
       alignment: .end,
@@ -454,7 +489,7 @@ class _StatusCard extends StatelessWidget {
       padding: const .fromLTRB(16, 4, 16, 8),
       child: Material(
         key: const ValueKey('settings-status-card'),
-        color: error ? colors.errorContainer : colors.primaryContainer,
+        color: colors.primaryContainer,
         shape: RoundedRectangleBorder(
           borderRadius: .circular(16),
           side: BorderSide(color: foreground.withValues(alpha: 0.2)),
@@ -465,7 +500,7 @@ class _StatusCard extends StatelessWidget {
             left: Row(
               mainAxisSize: .min,
               children: [
-                Icon(icon, color: foreground, size: 24),
+                Icon(Icons.restart_alt_rounded, color: foreground, size: 24),
                 const SizedBox(width: 12),
                 Flexible(child: label),
               ],
@@ -483,10 +518,7 @@ class _RestartNotice extends StatelessWidget {
   final DateTimeController controller;
   final GlobalKey<NavigatorState>? navigatorKey;
   @override
-  Widget build(BuildContext context) => _StatusCard(
-    icon: Icons.restart_alt_rounded,
-    title: 'Restart to apply settings',
-    message: '',
+  Widget build(BuildContext context) => _RestartBanner(
     actions: [
       TextButton(
         onPressed: controller.isBusy ? null : () => controller.deferRestart(),
