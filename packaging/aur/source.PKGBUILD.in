@@ -9,7 +9,7 @@ makedepends=(
   'fvm'
   'ninja'
   'python'
-  'rust'
+  'rustup'
 )
 conflicts=('remya-settings-bin' 'remya-settings-git')
 source=("remya-settings-${_upstream_ver}.tar.gz::${url}/archive/refs/tags/v${_upstream_ver}.tar.gz"
