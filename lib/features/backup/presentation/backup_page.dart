@@ -174,7 +174,7 @@ class _BackupPageState extends State<BackupPage> {
         SettingsErrorCard(message: error, actionLabel: null),
       if (_notice case final notice?)
         Semantics(liveRegion: true, child: Text(notice)),
-      if (_busy) const LinearProgressIndicator(),
+      if (_busy) const RemyaLoadingBar(),
       SettingsSurface(
         padding: .zero,
         child: settingsRows([

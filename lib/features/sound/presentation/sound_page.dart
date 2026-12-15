@@ -341,7 +341,7 @@ class _SoundPageState extends State<SoundPage> {
           crossAxisAlignment: .stretch,
           children: [
             if (controller.isBusy || (desktop?.isBusy ?? false))
-              const LinearProgressIndicator(),
+              const RemyaLoadingBar(),
             if (controller.errorMessage case final error?)
               SettingsErrorCard(
                 message: error,

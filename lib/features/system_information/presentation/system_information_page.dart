@@ -65,7 +65,7 @@ class _SystemInformationPageState extends State<SystemInformationPage> {
             ],
           ),
           const SizedBox(height: 16),
-          if (loading) const LinearProgressIndicator(),
+          if (loading) const RemyaLoadingBar(),
           if (snapshot.data?.error != null)
             Padding(
               padding: const .only(bottom: 16),
@@ -310,7 +310,7 @@ class _RenameDialogState extends State<_RenameDialog> {
                       color: Theme.of(context).colorScheme.error,
                     ),
                   ),
-                if (widget.controller.isBusy) const LinearProgressIndicator(),
+                if (widget.controller.isBusy) const RemyaLoadingBar(),
               ],
             ),
           ),

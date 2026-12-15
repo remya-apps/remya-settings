@@ -214,7 +214,7 @@ class _DefaultAppsPageState extends State<DefaultAppsPage> {
               message: error,
               onRetry: controller.isBusy ? null : controller.reload,
             ),
-          if (controller.isBusy || _searching) const LinearProgressIndicator(),
+          if (controller.isBusy || _searching) const RemyaLoadingBar(),
           SettingsGroup(
             title: 'Categories',
             children: [
@@ -514,7 +514,7 @@ class _AssociationsDialogState extends State<_AssociationsDialog> {
                   error,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
-              if (controller.isBusy) const LinearProgressIndicator(),
+              if (controller.isBusy) const RemyaLoadingBar(),
               Expanded(
                 child: SettingsList(
                   title: 'File and link types (${entries.length})',

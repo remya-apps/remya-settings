@@ -112,7 +112,7 @@ class _AirplanePageState extends State<AirplanePage> {
           ),
         ),
       ],
-      if (_value == null && _error == null) const LinearProgressIndicator(),
+      if (_value == null && _error == null) const RemyaLoadingBar(),
       SettingsSurface(
         child: Column(
           children: [

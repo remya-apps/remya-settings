@@ -58,7 +58,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
                         child: controller.busy
                             ? const SizedBox.square(
                                 dimension: 24,
-                                child: CircularProgressIndicator(),
+                                child: LoadingIndicator(),
                               )
                             : const Icon(Icons.system_update_alt_rounded),
                       ),

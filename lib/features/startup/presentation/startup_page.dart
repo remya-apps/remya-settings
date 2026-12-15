@@ -106,7 +106,7 @@ class _StartupPageState extends State<StartupPage> {
           if (controller.value.containsKey('entries'))
             _Summary(controller: controller)
           else
-            const LinearProgressIndicator(),
+            const RemyaLoadingBar(),
           if (controller.disabledReason case final reason?
               when !controller.hasConflict && controller.errorMessage == null)
             Padding(
@@ -497,7 +497,7 @@ class _CommandDialogState extends State<_CommandDialog> {
             ),
             if (_error case final error?)
               _Readout(icon: Icons.error_outline_rounded, text: error),
-            if (widget.controller.isBusy) const LinearProgressIndicator(),
+            if (widget.controller.isBusy) const RemyaLoadingBar(),
           ],
         ),
       ),

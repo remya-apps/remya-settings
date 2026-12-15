@@ -80,7 +80,7 @@ class _AiProvidersPageState extends State<AiProvidersPage>
             ),
           ],
         ),
-        if (busy) const LinearProgressIndicator(),
+        if (busy) const RemyaLoadingBar(),
         for (final (index, row) in providers.indexed)
           _ProviderCard(
             key: ValueKey('ai-provider-${row['id']}'),

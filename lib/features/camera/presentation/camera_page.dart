@@ -137,7 +137,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                 child: _image == null
                     ? Center(
                         child: _playing
-                            ? const CircularProgressIndicator()
+                            ? const LoadingIndicator()
                             : const Icon(Icons.videocam_off_outlined, size: 64),
                       )
                     : RawImage(image: _image, fit: .contain),

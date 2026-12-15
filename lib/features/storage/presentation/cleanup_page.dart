@@ -361,7 +361,7 @@ class _CleanupPageState extends State<CleanupPage> {
                       if (c.busy)
                         const SizedBox.square(
                           dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: LoadingIndicator(),
                         ),
                       SettingsButton(
                         key: const ValueKey('cleanup-run'),

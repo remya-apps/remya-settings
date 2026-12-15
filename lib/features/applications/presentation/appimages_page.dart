@@ -247,7 +247,7 @@ class _InstallingRow extends StatelessWidget {
       children: [
         Text('Installing $name…', style: Theme.of(context).textTheme.bodyLarge),
         const SizedBox(height: 8),
-        const LinearProgressIndicator(),
+        const RemyaLoadingBar(),
       ],
     ),
   );

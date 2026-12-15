@@ -60,8 +60,8 @@ class _ExternalToolsPageState extends State<ExternalToolsPage> {
     children: [
       Text(widget.page.description),
       const SizedBox(height: 16),
-      if (_tools == null && _error == null) const LinearProgressIndicator(),
-      if (_busy) const LinearProgressIndicator(),
+      if (_tools == null && _error == null) const RemyaLoadingBar(),
+      if (_busy) const RemyaLoadingBar(),
       if (_error case final error?)
         SettingsErrorCard(message: error, onRetry: _busy ? null : _reload),
       if (_tools?.isEmpty == true)

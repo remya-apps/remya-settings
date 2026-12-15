@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:remya_ui/settings_ui.dart';
 import 'package:remya_client/settings_contract.dart';
 
 import 'ai_widgets.dart';
@@ -246,7 +247,7 @@ class _AiAddProviderDialogState extends State<AiAddProviderDialog> {
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
-        if (_busy) const LinearProgressIndicator(),
+        if (_busy) const RemyaLoadingBar(),
       ],
     );
   }

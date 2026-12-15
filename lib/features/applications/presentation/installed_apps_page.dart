@@ -70,7 +70,7 @@ class _InstalledAppsPageState extends State<InstalledAppsPage> {
             'Applications registered with this desktop. Package sizes may be shared by several launchers; Flatpak runtimes and application data are not included.',
           ),
           const SizedBox(height: 16),
-          if (controller.isBusy) const LinearProgressIndicator(),
+          if (controller.isBusy) const RemyaLoadingBar(),
           if (controller.errorMessage case final error?)
             SettingsErrorCard(
               message: error,

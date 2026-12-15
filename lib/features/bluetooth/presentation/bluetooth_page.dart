@@ -201,7 +201,7 @@ class _BluetoothStatus extends StatelessWidget {
     crossAxisAlignment: .stretch,
     children: [
       if (controller.busy) ...[
-        const LinearProgressIndicator(),
+        const RemyaLoadingBar(),
         Padding(
           padding: const .symmetric(vertical: 8),
           child: Text(

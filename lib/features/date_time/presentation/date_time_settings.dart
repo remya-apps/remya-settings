@@ -464,10 +464,7 @@ class _ManualTimeDialogState extends State<_ManualTimeDialog> {
                 .time(DateTime(2000, 1, 1, _time.hour, _time.minute)),
           ),
           if (_busy)
-            const Padding(
-              padding: .only(top: 16),
-              child: LinearProgressIndicator(),
-            ),
+            const Padding(padding: .only(top: 16), child: RemyaLoadingBar()),
           if (_error != null)
             Padding(
               padding: const .only(top: 12),

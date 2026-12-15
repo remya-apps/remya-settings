@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:remya_ui/settings_ui.dart';
 import 'package:remya_settings/features/storage/application/storage_controller.dart';
 import 'package:remya_settings/features/storage/presentation/storage_page.dart';
 import 'package:remya_settings/features/storage/presentation/cleanup_page.dart';
@@ -286,7 +287,7 @@ void main() {
     addTearDown(c.dispose);
     await page(tester, StoragePage(controller: c, onPage: (_) {}));
     expect(find.text('Scanning 42 files'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(RemyaLoadingBar), findsOneWidget);
     expect(find.text('Scan again'), findsNothing);
     expect(find.text('Storage is almost full'), findsOneWidget);
   });

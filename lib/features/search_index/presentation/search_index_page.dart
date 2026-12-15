@@ -89,7 +89,7 @@ class _SearchIndexPageState extends State<SearchIndexPage> {
   @override
   Widget build(BuildContext context) {
     final state = _state;
-    if (state == null && _busy) return const LinearProgressIndicator();
+    if (state == null && _busy) return const RemyaLoadingBar();
     final error = _error ?? state?['error'] as String?;
     final available = state?['available'] == true;
     final canAdd =

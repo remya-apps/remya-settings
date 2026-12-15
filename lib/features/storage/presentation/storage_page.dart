@@ -59,7 +59,7 @@ class _StoragePageState extends State<StoragePage> {
               onRetry: c.busy ? null : () => c.change('storage.scan', {}),
             ),
           if (drives == null)
-            const LinearProgressIndicator()
+            const RemyaLoadingBar()
           else if (drives.isEmpty && s['disks_error'] == null)
             const SettingsSurface(child: Text('No drives reported by UDisks2'))
           else
@@ -222,7 +222,7 @@ class _UsageCard extends StatelessWidget {
           ],
           const SizedBox(height: 12),
           if (scanning) ...[
-            const LinearProgressIndicator(),
+            const RemyaLoadingBar(),
             const SizedBox(height: 8),
             Text(
               'Scanning ${(usage['progress'] as Map?)?['files'] ?? 0} files',

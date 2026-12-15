@@ -149,10 +149,7 @@ class _AiProviderDetailState extends State<AiProviderDetail> {
           ),
           _Models(modelsDev: modelsDev),
         ] else if (_detail == null && _error == null)
-          const Padding(
-            padding: .only(top: 24),
-            child: LinearProgressIndicator(),
-          ),
+          const Padding(padding: .only(top: 24), child: RemyaLoadingBar()),
       ],
     );
   }
