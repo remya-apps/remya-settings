@@ -36,64 +36,23 @@ Advanced options are grouped on the page they affect. Core reports which
 controls the current hardware and services support. See the
 [category guide](docs/gui-client.md#category-navigation) for an overview.
 
-## Architecture & Resident Service
-
-Settings is a disposable GUI client of [Remya Core](https://github.com/remyhuang03/remya-core).
-Core owns `remyad`, the `remya` CLI, `top.remya.Core1`, system reconciliation,
-and shared preferences. Closing Settings releases its Flutter process.
-Only camera preview frames use an in-process Rust wrapper of Core's camera crate.
-Remya apps own their preferences through Core registrations; Bar, Clipboard and
-notification configuration no longer belongs to Settings.
-
-The GUI consumes `remya_client` and `remya_ui` from a sibling `../remya-core`
-checkout. Navigation comes from `Get("catalog")`, details from `Get("page:<id>")`,
-and search from Core's `Search`. See [GUI development](docs/gui-client.md).
-
-## Repository Layout
-
-```text
-Cargo.toml                Root Rust workspace
-lib/
-  main.dart, app.dart     Flutter startup, composition, and theme
-  features/<feature>/     Feature-first Flutter UI, state, and controllers
-  src/rust/camera_preview/ In-process camera preview bridge
-  src/rust/camera_bridge/  Generated Dart bridge
-assets/                   Application icons and license notices
-linux/                    Native runner, GPU preference, and packaging templates
-docs/                     GUI client architecture and UI performance notes
-test/                     Controller, widget, catalog-loader and isolated installer tests
-tool/                     GUI installer and license notice generator
-```
-
 ## Development
 
-Prerequisites: FVM, Rust via rustup, a sibling `../remya-core` checkout at the revision pinned in [Linux CI](.github/workflows/linux.yml), and Linux
-Flutter build tools (Clang, CMake, Ninja, pkg-config and GTK 3). Camera preview
-links dynamically to PipeWire and GStreamer 1.28+. Install Core separately for
-system integration dependencies and D-Bus activation.
+The window is a client of Remya Core. Repository layout, the camera preview bridge and the checks to run:
 
-```bash
-fvm install
-fvm flutter pub get
-fvm flutter run -d linux
-```
-
-The repository pins Flutter in `.fvmrc` and Rust with rustfmt and Clippy in `rust-toolchain.toml`. See `AGENTS.md` for project rules and guidelines.
-
-### Code Quality & Verification
-
-Choose checks for the actual change. Keep focused tests for non-trivial logic and regressions, and check affected interactions on the real desktop. Validate changes with analysis, tests and a release build. Install only when authorized; see `AGENTS.md`.
-
-After updating Rust dependencies, run `python tool/generate_rust_notices.py` to refresh bundled third-party notices.
+- [Development](https://apps.remya.top/docs/settings/development)
+- [Internals](https://apps.remya.top/docs/settings/internals): catalog, installed apps and system integrations
+- [Command line](https://apps.remya.top/docs/settings/cli)
+- [Using Settings](https://apps.remya.top/docs/settings/using-settings)
 
 ## Installation
 
-This dev release uses Remya Core `0.3.0`. The Settings GUI connects to Core
+This dev release uses Remya Core `0.5.0`. The Settings GUI connects to Core
 over the session D-Bus at `top.remya.Core1` and uses GTK 3.
 Camera preview uses PipeWire and GStreamer 1.28+ with its base libraries.
 
 If you are upgrading from the old all-in-one Settings package, see
-[Moving existing configuration](https://github.com/remyhuang03/remya-core/blob/v0.1.0/docs/xdg-layout.md#moving-existing-configuration).
+[Moving existing configuration](https://github.com/remya-apps/remya-core/blob/v0.5.0/docs/xdg-layout.md#moving-existing-configuration).
 
 ### Arch Linux (AUR)
 
@@ -117,7 +76,7 @@ Add the release as a flake input. Include
 rebuild. It includes the matching Core package.
 
 ```nix
-inputs.remya-settings.url = "tarball+https://github.com/remyhuang03/remya-settings/releases/download/v0.1.0-dev.20261204.0/remya-settings-0.1.0-dev.20261204.0-nix-x86_64.tar.gz";
+inputs.remya-settings.url = "tarball+https://github.com/remya-apps/remya-settings/releases/download/v0.1.0-dev.20261214.0/remya-settings-0.1.0-dev.20261214.0-nix-x86_64.tar.gz";
 ```
 
 Use NixOS for system updates and settings changes that require system
@@ -125,12 +84,12 @@ administration. Settings actions that use the Arch privileged helper are unavail
 
 ### Arch Linux (manual release archive)
 
-Install Core first. When installing from a Linux x86_64 release archive from [GitHub Releases](https://github.com/remyhuang03/remya-settings/releases), verify the checksum against `SHA256SUMS`, extract the archive, and run `tool/install.py`:
+Install Core first. When installing from a Linux x86_64 release archive from [GitHub Releases](https://github.com/remya-apps/remya-settings/releases), verify the checksum against `SHA256SUMS`, extract the archive, and run `tool/install.py`:
 
 ```bash
 sha256sum -c SHA256SUMS
-tar --zstd -xf remya_settings-0.1.0-dev.20261204.0-linux-x86_64.tar.zst
-cd remya_settings-0.1.0-dev.20261204.0-linux-x86_64
+tar --zstd -xf remya_settings-0.1.0-dev.20261214.0-linux-x86_64.tar.zst
+cd remya_settings-0.1.0-dev.20261214.0-linux-x86_64
 python tool/install.py
 ```
 
@@ -144,7 +103,7 @@ python tool/install.py
 ```
 
 System updates and the privileged updater are owned by
-[Remya Core](https://github.com/remyhuang03/remya-core/blob/main/docs/xdg-layout.md).
+[Remya Core](https://github.com/remya-apps/remya-core/blob/v0.5.0/docs/xdg-layout.md).
 Launch from the application menu, `remya_settings`, or `gtk-launch top.remya.settings`.
 Use Core's `remya` command for CLI operations. The GUI installer writes only the
 bundle, command, desktop entries and icon, and refuses to replace a running GUI.
