@@ -22,7 +22,9 @@ class _DisplayArrangementState extends State<DisplayArrangement> {
     super.initState();
     // Brightness can touch slow I2C buses, so it is read only when this page opens.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.controller.loadBrightness();
+      if (!mounted) return;
+      widget.controller.loadBrightness();
+      widget.controller.loadAutoBrightness();
     });
   }
 

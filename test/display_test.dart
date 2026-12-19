@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remya_settings/features/appearance/application/appearance_controller.dart';
 import 'package:remya_client/settings_contract.dart';
+import 'package:remya_settings/features/display/application/auto_brightness.dart';
 import 'package:remya_settings/features/display/application/display_controller.dart';
 import 'package:remya_settings/features/display/data/display_backend.dart';
 import 'package:remya_settings/features/integration/settings_status.dart';
@@ -121,9 +122,36 @@ class FakeDisplayBackend implements DisplayBackend {
     ],
   };
 
+  final autoWrites = <(String, String)>[];
+  final auto = <String, dynamic>{
+    'enabled': true,
+    'source': 'daylight',
+    'sources': [
+      {'id': 'sensor', 'available': false, 'reason': 'No light sensor found'},
+      {'id': 'daylight', 'available': true, 'reason': ''},
+      {'id': 'camera', 'available': true, 'reason': ''},
+    ],
+    'interval': 5,
+    'level': 120.0,
+    'read_at': 1790000000,
+    'paused': null,
+    'error': null,
+    'outputs': [
+      {'output': 'eDP-1', 'enabled': true, 'held': true, 'error': null},
+      {'output': 'DP-3', 'enabled': true, 'held': false, 'error': null},
+    ],
+  };
+
+  @override
+  Future<Map<String, dynamic>> autoBrightness() async => auto;
+
   @override
   Future<Map<String, dynamic>> set(String id, String value) async {
     if (failure case final failure?) throw failure;
+    if (id.startsWith('auto-brightness.')) {
+      autoWrites.add((id, value));
+      return {...auto, if (id == autoBrightnessSourceId) 'source': value};
+    }
     if (id == displayDetectId) {
       writes.add((id, {'value': value}));
       return state;
@@ -382,6 +410,44 @@ void main() {
       await tester.pumpAndSettle();
       return backend;
     }
+
+    testWidgets('automatic brightness follows the chosen source and display', (
+      tester,
+    ) async {
+      final backend = await pump(tester);
+      final controller = DisplayScope.maybeOf(
+        tester.element(find.byKey(const ValueKey('display-arrangement'))),
+      )!;
+      Finder control(String id) => find.byKey(ValueKey('display-control-$id'));
+      await tester.ensureVisible(control(autoBrightnessOutputId));
+      expect(find.text('Light sensor: No light sensor found'), findsOneWidget);
+      expect(
+        find.text('Keeping your brightness until the light changes'),
+        findsOneWidget,
+      );
+      expect(control(autoBrightnessIntervalId), findsNothing);
+
+      controller.select('DP-3');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(control(autoBrightnessOutputId));
+      await tester.tap(control(autoBrightnessOutputId));
+      await tester.pumpAndSettle();
+      await controller.setAutoBrightness(autoBrightnessSourceId, 'camera');
+      await tester.pumpAndSettle();
+      expect(backend.autoWrites, [
+        ('$autoBrightnessOutputId:DP-3', 'false'),
+        (autoBrightnessSourceId, 'camera'),
+      ]);
+      expect(control(autoBrightnessIntervalId), findsOneWidget);
+      expect(find.textContaining('Camera, checked'), findsOneWidget);
+
+      controller.applyAutoBrightness({
+        ...backend.auto,
+        'paused': 'Paused while the lid is closed',
+      });
+      await tester.pump();
+      expect(find.text('Paused while the lid is closed'), findsOneWidget);
+    });
 
     testWidgets('risky changes ask to keep or revert with a countdown', (
       tester,

@@ -207,6 +207,8 @@ Future<void> main() async {
         hostname.reload();
       case 'display':
         display.reload();
+      case 'auto-brightness':
+        display.applyAutoBrightness(change.value);
       case 'night-light':
         nightLight.apply(change.value);
     }

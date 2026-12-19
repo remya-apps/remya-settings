@@ -12,6 +12,7 @@ import '../../background/application/background_controller.dart';
 import '../../background/presentation/background_page.dart';
 import '../../date_time/application/date_time_controller.dart';
 import '../../date_time/presentation/date_time_settings.dart';
+import '../../display/application/auto_brightness.dart';
 import '../../display/application/display_controller.dart';
 import '../../display/presentation/display_arrangement.dart';
 import '../domain/settings_catalog.dart';
@@ -237,6 +238,8 @@ class SettingsSectionCard extends StatelessWidget {
         .where(
           (setting) => switch (setting.id) {
             displayDetectId => false,
+            autoBrightnessIntervalId =>
+              DisplayScope.maybeOf(context)?.autoBrightness?.source == 'camera',
             manualTimeSettingId =>
               DateTimeScope.maybeOf(context)?.hideManualTime != true,
             timeServerSettingId || syncNowSettingId =>

@@ -16,6 +16,9 @@ class ServiceDisplayBackend implements DisplayBackend {
   Future<Map<String, dynamic>> brightness() =>
       client.call('Get', ['display-brightness']);
   @override
+  Future<Map<String, dynamic>> autoBrightness() =>
+      client.call('Get', ['auto-brightness']);
+  @override
   Future<Map<String, dynamic>> set(String id, String value) =>
       client.call('Set', [id, value]);
   @override

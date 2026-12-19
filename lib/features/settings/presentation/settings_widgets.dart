@@ -6,7 +6,9 @@ import '../domain/settings_catalog.dart';
 import 'color_button.dart';
 import '../../date_time/application/date_time_controller.dart';
 import '../../date_time/presentation/date_time_settings.dart';
+import '../../display/application/auto_brightness.dart';
 import '../../display/application/display_controller.dart';
+import '../../display/presentation/auto_brightness_settings.dart';
 import '../../display/presentation/display_settings.dart';
 
 IconData categoryIcon(String icon) => switch (icon) {
@@ -182,6 +184,12 @@ class SettingControlTile extends StatelessWidget {
       final controller = DisplayScope.maybeOf(context);
       if (controller != null) {
         return DisplaySettingRow(setting: setting, controller: controller);
+      }
+    }
+    if (autoBrightnessSettingIds.contains(setting.id)) {
+      final controller = DisplayScope.maybeOf(context);
+      if (controller != null) {
+        return AutoBrightnessRow(setting: setting, controller: controller);
       }
     }
     return SettingRow(

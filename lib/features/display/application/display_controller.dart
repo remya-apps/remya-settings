@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/display_backend.dart';
+import 'auto_brightness.dart';
 
 const displayOutputId = 'display.output';
 const displayPositionId = 'display.position';
@@ -238,6 +239,7 @@ class DisplayController extends ChangeNotifier {
 
   List<DisplayOutput> outputs = const [];
   Map<String, DisplayBrightness> brightness = const {};
+  AutoBrightness? autoBrightness;
   DisplayPending? pending;
   String? writeBlocked;
   String? errorMessage;
@@ -334,6 +336,33 @@ class DisplayController extends ChangeNotifier {
     _notify();
   }
 
+  Future<void> loadAutoBrightness() async {
+    try {
+      applyAutoBrightness(await backend.autoBrightness());
+    } catch (error) {
+      if (_disposed) return;
+      errorMessage = '$error';
+      _notify();
+    }
+  }
+
+  void applyAutoBrightness(Map<String, dynamic> map) {
+    if (_disposed) return;
+    autoBrightness = AutoBrightness(map);
+    _notify();
+  }
+
+  Future<void> setAutoBrightness(String id, String value) => _run(() async {
+    try {
+      autoBrightness = AutoBrightness(await backend.set(id, value));
+      errorMessage = null;
+      _failed = null;
+    } catch (_) {
+      _failed = (id, '', value);
+      rethrow;
+    }
+  });
+
   void _acceptBrightness(Map<String, dynamic> map) {
     _brightnessGeneration++;
     brightness = {
@@ -426,6 +455,9 @@ class DisplayController extends ChangeNotifier {
     if (failed == null) return reload();
     if (failed.$1 == displayBrightnessId) {
       return setBrightness(failed.$2, int.parse(failed.$3));
+    }
+    if (failed.$1.startsWith('auto-brightness.')) {
+      return setAutoBrightness(failed.$1, failed.$3);
     }
     return change(failed.$1, failed.$2, failed.$3);
   }
