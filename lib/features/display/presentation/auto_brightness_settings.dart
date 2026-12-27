@@ -11,12 +11,6 @@ const _sources = {
   'daylight': 'Daylight',
   'camera': 'Camera',
 };
-const _intervals = {
-  '1': '1 minute',
-  '5': '5 minutes',
-  '15': '15 minutes',
-  '30': '30 minutes',
-};
 
 /// One automatic brightness row of the Display page.
 class AutoBrightnessRow extends StatelessWidget {
@@ -70,7 +64,8 @@ class AutoBrightnessRow extends StatelessWidget {
         if (state.source == 'daylight')
           'Estimated from the time of day and your time zone, not measured.',
         if (state.source == 'camera')
-          'Takes a short reading every ${_intervals['${state.interval}']}. '
+          'Takes a short reading every '
+              '${state.interval == 1 ? 'minute' : '${state.interval} minutes'}. '
               'The camera light turns on. Images are never saved.',
         for (final MapEntry(:key, :value) in state.sources.entries)
           if (!value.available) '${_sources[key] ?? key}: ${value.reason}',
@@ -122,11 +117,14 @@ class AutoBrightnessRow extends StatelessWidget {
           onSelected: state == null ? null : write,
         );
       case autoBrightnessIntervalId:
-        return SettingsDropdown<String>(
-          width: 232,
-          choices: _intervals,
-          selected: '${state?.interval ?? 5}',
-          onSelected: state == null ? null : write,
+        return SettingsNumberField(
+          // A failed write must drop the value the field still shows.
+          key: ValueKey(controller.errorMessage),
+          value: state?.interval ?? 5,
+          min: 1,
+          max: 120,
+          suffix: 'min',
+          onChanged: state == null ? null : (value) => write('$value'),
         );
       case autoBrightnessOutputId:
         final name = controller.selected?.name;

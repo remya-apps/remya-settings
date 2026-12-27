@@ -441,6 +441,16 @@ void main() {
       expect(control(autoBrightnessIntervalId), findsOneWidget);
       expect(find.textContaining('Camera, checked'), findsOneWidget);
 
+      final minutes = find.descendant(
+        of: control(autoBrightnessIntervalId),
+        matching: find.byType(TextField),
+      );
+      await tester.ensureVisible(minutes);
+      await tester.enterText(minutes, '12');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(backend.autoWrites.last, (autoBrightnessIntervalId, '12'));
+
       controller.applyAutoBrightness({
         ...backend.auto,
         'paused': 'Paused while the lid is closed',
