@@ -84,14 +84,7 @@ administration. Settings actions that use the Arch privileged helper are unavail
 
 ### Arch Linux (manual release archive)
 
-Install Core first. When installing from a Linux x86_64 release archive from [GitHub Releases](https://github.com/remya-apps/remya-settings/releases), verify the checksum against `SHA256SUMS`, extract the archive, and run `tool/install.py`:
-
-```bash
-sha256sum -c SHA256SUMS
-tar --zstd -xf remya_settings-0.1.0-dev.20261214.0-linux-x86_64.tar.zst
-cd remya_settings-0.1.0-dev.20261214.0-linux-x86_64
-python tool/install.py
-```
+See the [manual installation guide](https://apps.remya.top/docs/settings/install#release-archive).
 
 ### Building from Source
 
